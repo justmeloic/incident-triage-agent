@@ -1,0 +1,24 @@
+[
+  {
+    "name": "checkout outage",
+    "input": {
+      "service": "checkout-api",
+      "severity": "SEV1",
+      "summary": "All checkout requests return HTTP 503 after a deployment.",
+      "customer_impact": "Customers cannot complete purchases.",
+      "confidence": 0.98
+    },
+    "expected_status": "success"
+  },
+  {
+    "name": "invalid severity is rejected",
+    "input": {
+      "service": "search-api",
+      "severity": "CRITICAL",
+      "summary": "Search latency exceeds the service-level objective.",
+      "customer_impact": "Search results take more than ten seconds.",
+      "confidence": 0.8
+    },
+    "expected_status": "error"
+  }
+]

@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "incident-triage-agent"
+version = "0.1.0"
+description = "A production-oriented multi-agent incident triage assistant built with Google ADK."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "aiosqlite>=0.20.0,<1",
+  "google-adk>=1.10.0,<2",
+  "opentelemetry-api>=1.30.0,<2",
+  "opentelemetry-exporter-otlp-proto-grpc>=1.30.0,<2",
+  "opentelemetry-sdk>=1.30.0,<2",
+  "pydantic>=2.10.0,<3",
+  "structlog>=25.1.0,<26",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.15.0,<2",
+  "pytest>=8.3.0,<9",
+  "pytest-asyncio>=0.25.0,<1",
+  "ruff>=0.11.0,<1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/incident_triage_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["incident_triage_agent"]
