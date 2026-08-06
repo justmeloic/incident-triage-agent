@@ -1,7 +1,7 @@
 """Structured logging, PII redaction, and OpenTelemetry setup."""
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, MutableMapping
 from typing import Any, cast, overload
 
 import structlog
@@ -45,10 +45,10 @@ def redact_sensitive_data(value: object) -> object:
 
 
 def add_redaction(
-    _logger: object, _method_name: str, event_dict: dict[str, Any]
-) -> dict[str, Any]:
+    _logger: object, _method_name: str, event_dict: MutableMapping[str, Any]
+) -> Mapping[str, Any]:
     """Structlog processor that redacts every emitted field."""
-    return cast(dict[str, Any], redact_sensitive_data(event_dict))
+    return cast(Mapping[str, Any], redact_sensitive_data(event_dict))
 
 
 def configure_observability() -> structlog.stdlib.BoundLogger:

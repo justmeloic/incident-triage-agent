@@ -1,7 +1,7 @@
 """Strictly typed tools exposed to the incident triage agents."""
 
 from enum import StrEnum
-from typing import Literal
+from typing import Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -72,7 +72,7 @@ def assess_incident(
         try:
             assessment = IncidentAssessment(
                 service=service,
-                severity=severity,
+                severity=cast(Severity, severity),
                 summary=summary,
                 customer_impact=customer_impact,
                 confidence=confidence,
