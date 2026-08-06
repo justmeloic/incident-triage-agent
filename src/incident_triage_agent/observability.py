@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, cast, overload
 
 import structlog
 from opentelemetry import trace
@@ -16,7 +16,23 @@ EMAIL_PATTERN = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
 TOKEN_PATTERN = re.compile(r"(?i)\b(api[_-]?key|token|authorization)\s*[:=]\s*[^\s,]+")
 
 
-def redact_sensitive_data(value: Any) -> Any:
+@overload
+def redact_sensitive_data(value: str) -> str: ...
+
+
+@overload
+def redact_sensitive_data(value: Mapping[str, Any]) -> dict[str, Any]: ...
+
+
+@overload
+def redact_sensitive_data(value: list[Any]) -> list[Any]: ...
+
+
+@overload
+def redact_sensitive_data(value: object) -> object: ...
+
+
+def redact_sensitive_data(value: object) -> object:
     """Recursively scrub common email and credential patterns before storage."""
     if isinstance(value, str):
         value = EMAIL_PATTERN.sub("[REDACTED_EMAIL]", value)
@@ -32,7 +48,7 @@ def add_redaction(
     _logger: object, _method_name: str, event_dict: dict[str, Any]
 ) -> dict[str, Any]:
     """Structlog processor that redacts every emitted field."""
-    return redact_sensitive_data(event_dict)
+    return cast(dict[str, Any], redact_sensitive_data(event_dict))
 
 
 def configure_observability() -> structlog.stdlib.BoundLogger:
@@ -53,7 +69,7 @@ def configure_observability() -> structlog.stdlib.BoundLogger:
             structlog.processors.JSONRenderer(),
         ]
     )
-    return structlog.get_logger("incident_triage")
+    return cast(structlog.stdlib.BoundLogger, structlog.get_logger("incident_triage"))
 
 
 logger = configure_observability()

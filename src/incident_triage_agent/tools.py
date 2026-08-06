@@ -60,7 +60,7 @@ def assess_incident(
         A strict result envelope containing the validated assessment, or an
         actionable correction message when an argument is invalid.
     """
-    arguments = {
+    arguments: dict[str, object] = {
         "service": service,
         "severity": severity,
         "summary": summary,
@@ -70,7 +70,13 @@ def assess_incident(
     record_tool_intent("assess_incident", arguments)
     with tracer.start_as_current_span("tool.assess_incident"):
         try:
-            assessment = IncidentAssessment(**arguments)
+            assessment = IncidentAssessment(
+                service=service,
+                severity=severity,
+                summary=summary,
+                customer_impact=customer_impact,
+                confidence=confidence,
+            )
         except ValidationError as exc:
             result = ToolResult(
                 status="error",
@@ -105,7 +111,7 @@ def request_remediation_approval(
     Returns:
         An approval-required result. This tool never executes the action.
     """
-    arguments = {
+    arguments: dict[str, object] = {
         "incident_id": incident_id,
         "proposed_action": proposed_action,
         "risk": risk,

@@ -79,9 +79,15 @@ class AsyncSessionMemory:
 
     def _recent_sync(self, session_id: str) -> list[tuple[str, str]]:
         with self._connect() as connection:
-            rows = connection.execute(
+            rows: list[tuple[str, str]] = connection.execute(
                 "SELECT role, content FROM session_events "
                 "WHERE session_id = ? ORDER BY id DESC LIMIT ?",
                 (session_id, settings.max_history_messages),
             ).fetchall()
-        return [(role, json.loads(content)) for role, content in reversed(rows)]
+        entries: list[tuple[str, str]] = []
+        for role, content in reversed(rows):
+            decoded_content = json.loads(content)
+            if not isinstance(decoded_content, str):
+                raise ValueError("Persisted memory content must decode to a string.")
+            entries.append((role, decoded_content))
+        return entries
